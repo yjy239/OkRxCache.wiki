@@ -1,0 +1,35 @@
+*OkRxCache 是基于Rxjava1.0,Retrofit,Gson,编写的一个请求缓存框架。*
+
+### 如何使用:
+在工程的根gradle上的配置:
+```
+allprojects {
+		repositories {
+			...
+			maven { url 'https://jitpack.io' }
+		}
+	}
+```
+在想要依赖的moudle上的依赖
+```
+dependencies {
+	  implementation 'com.github.yjy239.OkRxCache:okrxcache-core:0.96'
+          annotationProcessor 'com.github.yjy239.OkRxCache:okrxcache-compiler:0.96'
+	}
+    
+```
+
+依赖的过程中可能出现依赖重复的包，请使用exclude等方式解决这个问题。
+
+### API
+OkRxcache 有7种主要的api，分为3种方式去控制缓存。
+
+第一种结合注解，在interface控制请求缓存。
+
+第二种通过rxjava去控制单个请求的缓存。
+
+第三种直接控制缓存
+
+
+
+
