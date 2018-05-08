@@ -30,6 +30,267 @@ OkRxcache 有7种主要的api，分为3种方式去控制缓存。
 
 第三种直接控制缓存
 
+第一种，结合注解:
+
+### Create 
+#### 先注释
+```
+@AutoCache(duaration = 5,unit = TimeUnit.SECONDS,setFromNet = true,open = true)
+public interface ApiService {
+
+    @LifeCache(duaration = 30,unit = TimeUnit.SECONDS,setFromNet = false)
+    @Headers("xxxxxx)
+    @GET("xxxxxx")
+    Observable<HttpResult<CommonDictResponse.Result>> getCommonDict();
+}
+```
+
+okrxcache 中有两种注解，AutoCache，LifeTime。
+AutoCache 只有注释，注解器才会去扫描retrofit中的注解。
+
+LifeCache 注解通过duration 和unit来控制这个方法中cache的生命周期。
+
+cache 生命周期 = duration * lifetime;
+
+setNetWork 则是可以通过后台来的响应头来控制生命周期。当前0.9x版本暂不支持，1.0的版本会开始支持。
+
+当AutoCache中注解参数open 为true时候，则会把整个interface控制为注释中的生命周期。但是LifeCache注释了，则以LifeCache为准。
+
+注释好之后。
+#### 第一步，创建retrofit
+
+```
+Retrofit retrofit = new Retrofit.Builder()
+                .baseUrl(ApiService.URL_BASE)
+                .addCallAdapterFactory(RxJavaCallAdapterFactory.create())
+                .addConverterFactory(GsonConverterFactory.create())
+                .build();
+
+        final ApiService restApi = retrofit.create(ApiService.class);
+```
+
+#### 第二步
+```
+final ApiService proxy = OkRxCache.with(this)
+                .setStragry(CacheStragry.ALL)
+                .using(ApiService.class)
+                .create(restApi);
+                
+```
+把retrofit的代理交给okrxcache
+
+#### 第三步
+```
+        proxy.getCommonDict()
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(Schedulers.io())
+                        .subscribe(new Subscriber<HttpResult<CommonDictResponse.Result>>() {
+                            @Override
+                            public void onCompleted() {
+                                
+                            }
+
+                            @Override
+                            public void onError(Throwable e) {
+
+                            }
+
+                            @Override
+                            public void onNext(HttpResult<CommonDictResponse.Result> resultHttpResult) {
+
+                            }
+                        });
+```
+
+这样就能愉快的使用缓存了，它将根据注解和缓存策略来处理缓存。
 
 
+### createOrgin
+该api则是不需要任何注解，但是无法控制缓存生命周期，只要存在就会读取，但是能够结合缓存策略去读取哪一模块的缓存。
+#### 第一步
+```
+Retrofit retrofit = new Retrofit.Builder()
+                .baseUrl(ApiService.URL_BASE)
+                .addCallAdapterFactory(RxJavaCallAdapterFactory.create())
+                .addConverterFactory(GsonConverterFactory.create())
+                .build();
+
+        final ApiService restApi = retrofit.create(ApiService.class);
+```
+#### 第二步
+```
+final ApiService proxy = OkRxCache.with(this)
+                .setStragry(CacheStragry.ALL)
+                .using(ApiService.class)
+                .createOrgin(restApi);
+                
+```
+#### 第三步
+```
+        proxy.getCommonDict()
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(Schedulers.io())
+                        .subscribe(new Subscriber<HttpResult<CommonDictResponse.Result>>() {
+                            @Override
+                            public void onCompleted() {
+                                
+                            }
+
+                            @Override
+                            public void onError(Throwable e) {
+
+                            }
+
+                            @Override
+                            public void onNext(HttpResult<CommonDictResponse.Result> resultHttpResult) {
+
+                            }
+                        });
+```
+
+### 控制单一网络接口的缓存
+
+#### 第一步
+```
+        Retrofit retrofit = new Retrofit.Builder()
+                .baseUrl(ApiService.URL_BASE)
+                .addCallAdapterFactory(RxJavaCallAdapterFactory.create())
+                .addConverterFactory(GsonConverterFactory.create())
+                .build();
+
+        final ApiService restApi = retrofit.create(ApiService.class);
+       
+```
+#### 第二步
+```
+TypeToken type = TypeToken.getParameterized(HttpResult.class,CommonDictResponse.Result.class);
+restApi.getCommonDict()
+                        .compose(OkRxCache.with(getApplicationContext())
+                                .<HttpResult<CommonDictResponse.Result>>transformToCache("111111",111,type))
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(Schedulers.io())
+                        .subscribe(new Subscriber<CacheResult<HttpResult<CommonDictResponse.Result>>>() {
+                            @Override
+                            public void onCompleted() {
+
+                            }
+
+                            @Override
+                            public void onError(Throwable e) {
+
+                            }
+
+                            @Override
+                            public void onNext(CacheResult<HttpResult<CommonDictResponse.Result>> httpResultCacheResult) {
+                                Log.e("request",httpResultCacheResult.toString());
+                            }
+                        });
+```
+因为我默认的使用gson去读写，涉及到了泛型的擦除问题。因此需要告诉我要转成什么类型。推荐使用gson的TokenType
+
+### 直接控制缓存
+
+#### put
+
+```
+OkRxCache.with(this).put("222",list,111)
+                .subscribeOn(Schedulers.io())
+                .observeOn(Schedulers.io())
+                .subscribe(new Subscriber<Boolean>() {
+                    @Override
+                    public void onCompleted() {
+
+                    }
+
+                    @Override
+                    public void onError(Throwable e) {
+
+                    }
+
+                    @Override
+                    public void onNext(Boolean aBoolean) {
+                        Log.e("put",aBoolean.toString());
+                    }
+                });
+```
+传入的数据是，数据对应的key，数据，生命周期。最后将会在onNext告诉你是否成功。
+
+#### get
+
+```
+        TypeToken type = TypeToken.getParameterized(ArrayList.class,Integer.class);
+
+        OkRxCache.with(this).get("222",type.getType())
+                .subscribeOn(Schedulers.io())
+                .observeOn(Schedulers.io())
+                .subscribe(new Subscriber<CacheResult>() {
+                    @Override
+                    public void onCompleted() {
+
+                    }
+
+                    @Override
+                    public void onError(Throwable e) {
+                        Log.e("get",e.toString());
+                    }
+
+                    @Override
+                    public void onNext(CacheResult cacheResult) {
+                        Log.e("get",cacheResult.getData()+"");
+                    }
+                });
+```
+获得的CacheResult，可以拿到当时存进去的时刻以及这个缓存当时设定的生命周期，将控制开放给开发者。
+
+#### remove
+
+这个api清除掉对应key的数据
+```
+OkRxCache.with(MainActivity.this).remove("222")
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(Schedulers.io())
+                        .subscribe(new Subscriber<Boolean>() {
+                            @Override
+                            public void onCompleted() {
+
+                            }
+
+                            @Override
+                            public void onError(Throwable e) {
+
+                            }
+
+                            @Override
+                            public void onNext(Boolean aBoolean) {
+                                Log.e("remove",aBoolean.toString());
+                            }
+                        });
+```
+
+#### clear
+清除掉所有缓存的数据
+```
+OkRxCache.with(MainActivity.this).clear()
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(Schedulers.io())
+                        .subscribe(new Subscriber<Boolean>() {
+                            @Override
+                            public void onCompleted() {
+
+                            }
+
+                            @Override
+                            public void onError(Throwable e) {
+
+                            }
+
+                            @Override
+                            public void onNext(Boolean aBoolean) {
+                                Log.e("clear",aBoolean.toString());
+                            }
+                        });
+```
+
+新增了全局的初始化。
+允许使用init方法来直接初始化一个全局的OkRxCache，通过with()来直接使用。
 
