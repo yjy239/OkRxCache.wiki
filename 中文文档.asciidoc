@@ -56,7 +56,6 @@ setNetWork 则是可以通过后台来的响应头来控制生命周期。当前
 
 当AutoCache中注解参数open 为true时候，则会把整个interface控制为注释中的生命周期。但是LifeCache注释了，则以LifeCache为准。
 
-注释好之后。
 #### 第一步，创建retrofit
 
 ```
@@ -106,8 +105,11 @@ final ApiService proxy = OkRxCache.with(this)
 
 
 ### createOrgin
+
 该api则是不需要任何注解，但是无法控制缓存生命周期，只要存在就会读取，但是能够结合缓存策略去读取哪一模块的缓存。
+
 #### 第一步
+
 ```
 Retrofit retrofit = new Retrofit.Builder()
                 .baseUrl(ApiService.URL_BASE)
@@ -117,7 +119,9 @@ Retrofit retrofit = new Retrofit.Builder()
 
         final ApiService restApi = retrofit.create(ApiService.class);
 ```
+
 #### 第二步
+
 ```
 final ApiService proxy = OkRxCache.with(this)
                 .setStragry(CacheStragry.ALL)
@@ -125,7 +129,9 @@ final ApiService proxy = OkRxCache.with(this)
                 .createOrgin(restApi);
                 
 ```
+
 #### 第三步
+
 ```
         proxy.getCommonDict()
                         .subscribeOn(Schedulers.io())
@@ -151,6 +157,7 @@ final ApiService proxy = OkRxCache.with(this)
 ### 控制单一网络接口的缓存
 
 #### 第一步
+
 ```
         Retrofit retrofit = new Retrofit.Builder()
                 .baseUrl(ApiService.URL_BASE)
@@ -161,7 +168,9 @@ final ApiService proxy = OkRxCache.with(this)
         final ApiService restApi = retrofit.create(ApiService.class);
        
 ```
+
 #### 第二步
+
 ```
 TypeToken type = TypeToken.getParameterized(HttpResult.class,CommonDictResponse.Result.class);
 restApi.getCommonDict()
@@ -268,6 +277,7 @@ OkRxCache.with(MainActivity.this).remove("222")
 ```
 
 #### clear
+
 清除掉所有缓存的数据
 ```
 OkRxCache.with(MainActivity.this).clear()
