@@ -301,6 +301,18 @@ OkRxCache.with(MainActivity.this).clear()
                         });
 ```
 
+缓存策略分为以下几种
+```
+    //缓存策略
+    //优先缓存显示,之后会显示网络
+    ALL(true),
+    ONLYDISK(true),
+    ONLYMEMORY(true),
+    ONLYNETWORK(true),
+    //优先显示缓存，找到了就不找网络
+    FIRSTCACHE(true);
+```
+
 新增了全局的初始化。
 允许使用init方法来直接初始化一个全局的OkRxCache，通过with()来直接使用。
 
