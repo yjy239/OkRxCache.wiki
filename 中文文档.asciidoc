@@ -309,6 +309,10 @@ OkRxCache.with(MainActivity.this).clear()
     ONLYDISK(true),
     ONLYMEMORY(true),
     ONLYNETWORK(true),
+    //跳过disk缓存
+    NODISK(true),
+    //跳过memory缓存
+    NOMEMORY(true),
     //优先显示缓存，找到了就不找网络
     FIRSTCACHE(true);
 ```
