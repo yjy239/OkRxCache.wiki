@@ -1,4 +1,4 @@
-*OkRxCache 是基于Rxjava1.0,Retrofit,Gson,编写的一个请求缓存框架。*
+*OkRxCache 是基于Rxjava2.0,Retrofit,Gson,编写的一个请求缓存框架。*
 
 ### 如何使用:
 在工程的根gradle上的配置:
