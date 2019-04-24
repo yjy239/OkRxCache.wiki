@@ -13,8 +13,8 @@ allprojects {
 在想要依赖的moudle上的依赖
 ```
 dependencies {
-	  implementation 'com.github.yjy239.OkRxCache:okrxcache-core:0.99'
-          annotationProcessor 'com.github.yjy239.OkRxCache:okrxcache-compiler:0.99'
+	  implementation 'com.github.yjy239.OkRxCache:okrxcache-core:1.05'
+          annotationProcessor 'com.github.yjy239.OkRxCache:okrxcache-compiler:1.05'
 	}
     
 ```
